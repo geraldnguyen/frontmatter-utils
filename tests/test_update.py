@@ -278,11 +278,10 @@ Another test document.""")
         
         self.assertIn("No changes to 'nonexistent'", output)
 
-    @patch('sys.argv', ['fmu', 'update', '/tmp/test.md', '--name', 'title', '--case', 'upper'])
     def test_main_update_basic(self):
         """Test main function with basic update command."""
         # Create a temporary test file
-        test_file = '/tmp/test.md'
+        test_file = os.path.join(self.temp_dir, 'cli_test.md')
         with open(test_file, 'w', encoding='utf-8') as f:
             f.write("""---
 title: test document
@@ -291,17 +290,17 @@ title: test document
 Content here.""")
         
         try:
-            output = self.capture_output(main)
+            with patch('sys.argv', ['fmu', 'update', test_file, '--name', 'title', '--case', 'upper']):
+                output = self.capture_output(main)
             self.assertIn("Updated 'title'", output)
         finally:
             if os.path.exists(test_file):
                 os.remove(test_file)
 
-    @patch('sys.argv', ['fmu', 'update', '/tmp/test.md', '--name', 'title', '--deduplication', 'false'])
     def test_main_update_no_operations(self):
         """Test main function with update command but no operations."""
         # Create a temporary test file
-        test_file = '/tmp/test.md'
+        test_file = os.path.join(self.temp_dir, 'cli_test.md')
         with open(test_file, 'w', encoding='utf-8') as f:
             f.write("""---
 title: test document
@@ -310,17 +309,17 @@ title: test document
 Content here.""")
         
         try:
-            with self.assertRaises(SystemExit):
-                main()
+            with patch('sys.argv', ['fmu', 'update', test_file, '--name', 'title', '--deduplication', 'false']):
+                with self.assertRaises(SystemExit):
+                    main()
         finally:
             if os.path.exists(test_file):
                 os.remove(test_file)
 
-    @patch('sys.argv', ['fmu', 'update', '/tmp/test_dedup.md', '--name', 'tags', '--deduplication', 'true'])
     def test_main_update_deduplication_only(self):
         """Test main function with deduplication as the only operation (Version 0.8.0 fix)."""
         # Create a temporary test file with duplicates
-        test_file = '/tmp/test_dedup.md'
+        test_file = os.path.join(self.temp_dir, 'test_dedup.md')
         with open(test_file, 'w', encoding='utf-8') as f:
             f.write("""---
 tags: ["tag1", "tag2", "tag1", "tag3", "tag2"]
@@ -330,7 +329,8 @@ Content here.""")
         
         try:
             # This should succeed (not raise SystemExit) in Version 0.8.0
-            output = self.capture_output(main)
+            with patch('sys.argv', ['fmu', 'update', test_file, '--name', 'tags', '--deduplication', 'true']):
+                output = self.capture_output(main)
             self.assertIn("Updated 'tags'", output)
         except SystemExit:
             self.fail("main() raised SystemExit when deduplication should be a valid operation")
@@ -338,10 +338,9 @@ Content here.""")
             if os.path.exists(test_file):
                 os.remove(test_file)
 
-    @patch('sys.argv', ['fmu', 'update', '/tmp/test_hashtag.md', '--name', 'title', '--case', 'hashtag'])
     def test_main_update_hashtag_case(self):
         """Test CLI update command with hashtag case transformation."""
-        test_file = '/tmp/test_hashtag.md'
+        test_file = os.path.join(self.temp_dir, 'test_hashtag.md')
         with open(test_file, 'w', encoding='utf-8') as f:
             f.write("""---
 title: hello world
@@ -350,7 +349,8 @@ title: hello world
 Content here.""")
 
         try:
-            output = self.capture_output(main)
+            with patch('sys.argv', ['fmu', 'update', test_file, '--name', 'title', '--case', 'hashtag']):
+                output = self.capture_output(main)
             self.assertIn("Updated 'title'", output)
             with open(test_file, 'r', encoding='utf-8') as f:
                 content = f.read()
@@ -650,11 +650,10 @@ Content.""")
         self.assertTrue(results[0]['changes_made'])
         self.assertEqual(len(results[0]['new_value']), 1)
     
-    @patch('sys.argv', ['fmu', 'update', '/tmp/compute_cli.md', '--name', 'edition', '--compute', '2'])
     def test_main_update_with_compute(self):
         """Test main function with compute operation via CLI."""
         # Create a temporary test file
-        test_file = '/tmp/compute_cli.md'
+        test_file = os.path.join(self.temp_dir, 'compute_cli.md')
         with open(test_file, 'w', encoding='utf-8') as f:
             f.write("""---
 title: Test Document
@@ -664,7 +663,8 @@ edition: 1
 Content here.""")
         
         try:
-            output = self.capture_output(main)
+            with patch('sys.argv', ['fmu', 'update', test_file, '--name', 'edition', '--compute', '2']):
+                output = self.capture_output(main)
             self.assertIn("Updated 'edition'", output)
             
             # Verify the file was updated

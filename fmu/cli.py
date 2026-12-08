@@ -414,7 +414,7 @@ def cmd_update(
     format_type: str = "yaml",
     save_specs=None,
     args=None
-):
+) -> int:
     """
     Handle update command.
     
@@ -426,6 +426,9 @@ def cmd_update(
         format_type: Format of frontmatter
         save_specs: Tuple of (description, specs_file) for saving specs
         args: Original arguments object for specs conversion
+
+    Returns:
+        Exit code: 0 if processing succeeds, 1 if any file fails.
     """
     # Save specs if requested
     if save_specs and args:
@@ -433,9 +436,10 @@ def cmd_update(
         options = convert_update_args_to_options(args)
         save_specs_file(specs_file, 'update', description, patterns, options)
         print(f"Specs saved to {specs_file}")
-        return
+        return 0
     
-    update_and_output(patterns, frontmatter_name, operations, deduplication, format_type)
+    failure_count = update_and_output(patterns, frontmatter_name, operations, deduplication, format_type)
+    return 1 if failure_count > 0 else 0
 
 
 def cmd_execute(
@@ -852,7 +856,7 @@ def main():
         if not operations and not (hasattr(args, 'save_specs') and args.save_specs):
             print("Error: No update operations specified", file=sys.stderr)
             sys.exit(1)
-        cmd_update(
+        exit_code = cmd_update(
             patterns=args.patterns,
             frontmatter_name=args.name,
             operations=operations,
@@ -861,6 +865,8 @@ def main():
             save_specs=args.save_specs if hasattr(args, 'save_specs') else None,
             args=args
         )
+        if exit_code != 0:
+            sys.exit(exit_code)
     elif args.command == 'execute':
         exit_code = cmd_execute(
             specs_file=args.specs_file,

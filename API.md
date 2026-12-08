@@ -281,6 +281,7 @@ Update frontmatter fields in files with various transformations.
 
 **Returns:**
 - `List[Dict[str, Any]]`: List of update results with file paths and changes made
+- Processing and save failures include `error: True`, `changes_made: False`, and a descriptive `reason`. An unchanged result without `error: True` is not a failure.
 
 **Operation Types:**
 ```python
@@ -412,6 +413,9 @@ Update frontmatter and output results directly to console.
 - `operations` (List[Dict[str, Any]]): List of update operation dictionaries
 - `deduplication` (bool): Whether to deduplicate array values (default: True)
 - `format_type` (str): Format type (default: 'yaml')
+
+**Returns:**
+- `int`: Number of files that failed processing or saving. Errors are printed to stderr; successful updates and unchanged results are printed to stdout.
 
 **Example:**
 ```python

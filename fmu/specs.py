@@ -562,14 +562,13 @@ def execute_command(command_entry: Dict[str, Any]) -> int:
             return exit_code
         elif command == 'update':
             operations = _parse_update_args(args)
-            cmd_update(
+            return cmd_update(
                 patterns=args.patterns,
                 frontmatter_name=args.name,
                 operations=operations,
                 deduplication=(args.deduplication == 'true'),
                 format_type=args.format
             )
-            return 0
         else:
             print(f"Unknown command: {command}")
             return 1

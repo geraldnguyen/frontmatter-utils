@@ -325,6 +325,13 @@ This makes Python's stdout/stderr use UTF-8 and prevents UnicodeEncodeError when
 
 ## Changelog
 
+### Version 0.28.1
+
+- Fixed `fmu update` to return exit code `1` when a file cannot be parsed, processed, or saved, including invalid YAML frontmatter.
+- Fixed `fmu execute` to propagate update failures and stop subsequent commands.
+- Update errors are reported to stderr. Valid files needing no changes still succeed, and YAML parsing failures leave the affected file unchanged.
+- Added eight regression tests and replaced hard-coded `/tmp` paths in existing CLI tests with temporary-directory fixtures for Windows compatibility.
+
 ### Version 0.28.0
 
 - **New Hashtag Case Transformation**

@@ -860,7 +860,8 @@ def update_frontmatter(
         format_type: Format type (default: 'yaml')
     
     Returns:
-        List of update results with file paths and changes made
+        List of update results with file paths and changes made.
+        Processing and save failures include error=True and a reason.
     """
     files = get_files_from_patterns(patterns)
     results = []
@@ -1022,6 +1023,7 @@ def update_frontmatter(
                         'original_value': original_value,
                         'new_value': current_value,
                         'changes_made': False,
+                        'error': True,
                         'reason': f"Error saving file: {e}"
                     })
                     continue
@@ -1043,6 +1045,7 @@ def update_frontmatter(
                 'original_value': None,
                 'new_value': None,
                 'changes_made': False,
+                'error': True,
                 'reason': f"Error processing file: {e}"
             })
     
@@ -1055,7 +1058,7 @@ def update_and_output(
     operations: List[Dict[str, Any]],
     deduplication: bool = True,
     format_type: str = "yaml"
-):
+) -> int:
     """
     Update frontmatter and output results.
     
@@ -1065,8 +1068,13 @@ def update_and_output(
         operations: List of update operations to apply
         deduplication: Whether to deduplicate array values
         format_type: Format type (default: 'yaml')
+
+    Returns:
+        Number of files that failed processing or saving. Errors are printed
+        to stderr; successful updates and unchanged results go to stdout.
     """
     results = update_frontmatter(patterns, frontmatter_name, operations, deduplication, format_type)
+    failure_count = 0
     
     # Output results to console
     for result in results:
@@ -1074,7 +1082,12 @@ def update_and_output(
         changes_made = result['changes_made']
         reason = result['reason']
         
-        if changes_made:
+        if result.get('error', False):
+            failure_count += 1
+            print(f"{file_path}: Failed to update '{frontmatter_name}' - {reason}", file=sys.stderr)
+        elif changes_made:
             print(f"{file_path}: Updated '{frontmatter_name}' - {reason}")
         else:
             print(f"{file_path}: No changes to '{frontmatter_name}' - {reason}")
+
+    return failure_count

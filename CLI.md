@@ -312,6 +312,11 @@ Update frontmatter fields in files with various transformations.
 
 **Note:** As of v0.17.0, the update command preserves the original order of frontmatter fields when writing back to files.
 
+**Exit codes:**
+- Returns `0` when processing succeeds, including when no changes are needed or the requested field is absent.
+- Returns `1` if any matched file cannot be parsed, processed, or saved. YAML parsing errors leave the affected file unchanged and are reported to stderr.
+- Other files in the same update command are still processed. When run through `fmu execute`, a failed update stops subsequent commands and makes `execute` return `1`.
+
 **Arguments:**
 - `PATTERNS`: One or more glob patterns, file paths, or directory paths
 

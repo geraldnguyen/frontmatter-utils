@@ -223,35 +223,34 @@ class TestSpecsFunctionality(unittest.TestCase):
             sys.stdout = old_stdout
         return captured_output.getvalue()
 
-    @patch('sys.argv', ['fmu', 'read', '/tmp/test.md', '--save-specs', 'test read', '/tmp/test_specs.yaml'])
     def test_main_read_save_specs(self):
         """Test main function with read command and save-specs."""
-        output = self.capture_output(main)
-        self.assertIn('Specs saved to /tmp/test_specs.yaml', output)
+        test_file = os.path.join(self.test_dir, 'test.md')
+        with patch('sys.argv', ['fmu', 'read', test_file, '--save-specs', 'test read', self.specs_file]):
+            output = self.capture_output(main)
+        self.assertIn(f'Specs saved to {self.specs_file}', output)
         
         # Verify the specs file was created
-        self.assertTrue(os.path.exists('/tmp/test_specs.yaml'))
+        self.assertTrue(os.path.exists(self.specs_file))
         
-        with open('/tmp/test_specs.yaml', 'r') as f:
+        with open(self.specs_file, 'r') as f:
             data = yaml.safe_load(f)
             
         self.assertEqual(len(data['commands']), 1)
         self.assertEqual(data['commands'][0]['command'], 'read')
         self.assertEqual(data['commands'][0]['description'], 'test read')
         
-        # Clean up
-        os.remove('/tmp/test_specs.yaml')
-
-    @patch('sys.argv', ['fmu', 'search', '/tmp/test.md', '--name', 'tags', '--value', 'test', '--save-specs', 'test search', '/tmp/test_specs.yaml'])
     def test_main_search_save_specs(self):
         """Test main function with search command and save-specs."""
-        output = self.capture_output(main)
-        self.assertIn('Specs saved to /tmp/test_specs.yaml', output)
+        test_file = os.path.join(self.test_dir, 'test.md')
+        with patch('sys.argv', ['fmu', 'search', test_file, '--name', 'tags', '--value', 'test', '--save-specs', 'test search', self.specs_file]):
+            output = self.capture_output(main)
+        self.assertIn(f'Specs saved to {self.specs_file}', output)
         
         # Verify the specs file was created
-        self.assertTrue(os.path.exists('/tmp/test_specs.yaml'))
+        self.assertTrue(os.path.exists(self.specs_file))
         
-        with open('/tmp/test_specs.yaml', 'r') as f:
+        with open(self.specs_file, 'r') as f:
             data = yaml.safe_load(f)
             
         self.assertEqual(len(data['commands']), 1)
@@ -259,9 +258,6 @@ class TestSpecsFunctionality(unittest.TestCase):
         self.assertEqual(data['commands'][0]['name'], 'tags')
         self.assertEqual(data['commands'][0]['value'], 'test')
         
-        # Clean up
-        os.remove('/tmp/test_specs.yaml')
-
     def test_load_specs_file_valid(self):
         """Test loading a valid specs file."""
         # Create a test specs file
@@ -434,7 +430,6 @@ class TestSpecsFunctionality(unittest.TestCase):
         self.assertIn('update: 0', output)
         self.assertIn('Failed commands: 1', output)
 
-    @patch('sys.argv', ['fmu', 'execute', '/tmp/test_specs.yaml', '--yes'])
     def test_main_execute_command(self):
         """Test main function with execute command."""
         # Create a simple specs file
@@ -443,25 +438,23 @@ class TestSpecsFunctionality(unittest.TestCase):
                 {
                     'command': 'read',
                     'description': 'test read',
-                    'patterns': ['/tmp/nonexistent.md'],
+                    'patterns': [os.path.join(self.test_dir, 'nonexistent.md')],
                     'output': 'frontmatter'
                 }
             ]
         }
         
-        with open('/tmp/test_specs.yaml', 'w') as f:
+        with open(self.specs_file, 'w') as f:
             yaml.dump(specs_data, f)
         
         # Since the file doesn't exist, this should show error handling
-        output = self.capture_output_with_stderr(main)
+        with patch('sys.argv', ['fmu', 'execute', self.specs_file, '--yes']):
+            output = self.capture_output_with_stderr(main)
         
         # Should contain execution elements
         self.assertIn('fmu read', output)
         self.assertIn('EXECUTION STATISTICS', output)
         
-        # Clean up
-        os.remove('/tmp/test_specs.yaml')
-
     def capture_output_with_stderr(self, func):
         """Capture both stdout and stderr from a function."""
         old_stdout = sys.stdout
